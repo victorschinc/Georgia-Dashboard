@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Georgia Trip Dashboard - May 23 to June 7</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f9fafb;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 4rem 1rem;
+            text-align: center;
+            color: white;
+        }
+        .header h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .header p {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .overview-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        .overview-card h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        .overview-item {
+            text-align: center;
+            padding: 1rem;
+        }
+        .overview-item-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .overview-item-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+        .overview-item-subtitle {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .day-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .day-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .day-image[class*="gradient"] {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+        }
+        .day-content {
+            padding: 1.5rem;
+        }
+        .day-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        .day-location {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+        .day-description {
+            color: #374151;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 48rem;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            height: 16rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: white;
+            text-align: center;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+        .modal-close:hover {
+            background-color: #f3f4f6;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .modal-title {
+            font-size: 1.875rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        .modal-location {
+            font-size: 1.125rem;
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+        .modal-section {
+            margin-bottom: 1.5rem;
+        }
+        .modal-section h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+        .modal-section p {
+            color: #374151;
+            line-height: 1.75;
+        }
+        .highlights-list {
+            list-style: none;
+        }
+        .highlights-list li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+        .highlight-check {
+            color: #a855f7;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+        .tips-section {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin: 2rem 0 4rem 0;
+        }
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .tip-item h3 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+        .tip-item p {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        
+        .gradient-1 { background: linear-gradient(135deg, #fb923c 0%, #ec4899 100%); }
+        .gradient-2 { background: linear-gradient(135deg, #60a5fa 0%, #a855f7 100%); }
+        .gradient-3 { background: linear-gradient(135deg, #4ade80 0%, #14b8a6 100%); }
+        .gradient-4 { background: linear-gradient(135deg, #818cf8 0%, #2563eb 100%); }
+        .gradient-5 { background: linear-gradient(135deg, #34d399 0%, #059669 100%); }
+        .gradient-6 { background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%); }
+        .gradient-7 { background: linear-gradient(135deg, #f87171 0%, #fb923c 100%); }
+        .gradient-8 { background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%); }
+        .gradient-9 { background: linear-gradient(135deg, #fbbf24 0%, #ef4444 100%); }
+        .gradient-10 { background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%); }
+        .gradient-11 { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .gradient-12 { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .gradient-13 { background: linear-gradient(135deg, #14b8a6 0%, #0891b2 100%); }
+        .gradient-14 { background: linear-gradient(135deg, #fb7185 0%, #db2777 100%); }
+        .gradient-15 { background: linear-gradient(135deg, #e879f9 0%, #a855f7 100%); }
+        .gradient-16 { background: linear-gradient(135deg, #9ca3af 0%, #64748b 100%); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>Georgia Adventure 2025</h1>
+            <p>May 23 - June 7 (16 Days)</p>
+            <p style="font-size: 1.125rem; opacity: 0.9;">Mountains • Wine • Culture • History</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="overview-card">
+            <h2>Trip Overview</h2>
+            <div class="overview-grid">
+                <div class="overview-item">
+                    <div class="overview-item-icon">🏔️</div>
+                    <div class="overview-item-title">Mountain Hiking</div>
+                    <div class="overview-item-subtitle">Kazbegi, Borjomi-Kharagauli</div>
+                </div>
+                <div class="overview-item">
+                    <div class="overview-item-icon">🍷</div>
+                    <div class="overview-item-title">Wine Tasting</div>
+                    <div class="overview-item-subtitle">Kakheti region wineries</div>
+                </div>
+                <div class="overview-item">
+                    <div class="overview-item-icon">🏰</div>
+                    <div class="overview-item-title">Historic Sites</div>
+                    <div class="overview-item-subtitle">UNESCO monasteries & caves</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="days-grid" id="daysGrid"></div>
+
+        <div class="tips-section">
+            <h2 style="font-size: 1.5rem; font-weight: bold; color: #1f2937; margin-bottom: 1rem;">
+                Essential Travel Tips
+            </h2>
+            <div class="tips-grid">
+                <div class="tip-item">
+                    <h3>💰 Currency & Money</h3>
+                    <p>Georgian Lari (GEL). ATMs widely available. Cards accepted in cities, cash needed in rural areas.</p>
+                </div>
+                <div class="tip-item">
+                    <h3>🚗 Transportation</h3>
+                    <p>Rent a car for flexibility or use marshrutkas (minibuses) and organized tours for longer distances.</p>
+                </div>
+                <div class="tip-item">
+                    <h3>🥘 Food Must-Try</h3>
+                    <p>Khachapuri, khinkali, mtsvadi, lobio, churchkhela. Georgian cuisine is incredible and affordable!</p>
+                </div>
+                <div class="tip-item">
+                    <h3>📱 Connectivity</h3>
+                    <p>Get a local SIM card (Magti, Beeline) at the airport. Good 4G coverage in most areas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalHeader">
+                <button class="modal-close" onclick="closeModal()">✕</button>
+                <div id="modalHeaderContent"></div>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const tripData = [
+            {
+                day: 1, date: "May 23", title: "Arrival in Tbilisi", location: "Tbilisi",
+                description: "Arrive in Georgia's vibrant capital. Start with a gentle introduction - explore the Old Town's charming cobblestone streets, visit the iconic Narikala Fortress for panoramic city views, and take the cable car across the Mtkvari River. End your first evening with a traditional Georgian feast at a local restaurant in the Sololaki district.",
+                highlights: ["Narikala Fortress", "Old Town walking tour", "Cable car ride", "Welcome Georgian dinner"],
+                gradientClass: "gradient-1",
+                image: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=800&h=400&fit=crop"
+            },
+            {
+                day: 2, date: "May 24", title: "Tbilisi Cultural Deep Dive", location: "Tbilisi",
+                description: "Immerse yourself in Tbilisi's culture. Visit the Holy Trinity Cathedral, explore the Bridge of Peace, and wander through the Dry Bridge flea market for unique souvenirs. In the afternoon, relax at the famous sulfur baths in Abanotubani. Evening at Shardeni Street for dinner and wine tasting.",
+                highlights: ["Holy Trinity Cathedral", "Sulfur baths experience", "Dry Bridge Market", "Wine tasting"],
+                gradientClass: "gradient-2",
+                image: "https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?w=800&h=400&fit=crop"
+            },
+            {
+                day: 3, date: "May 25", title: "Mtskheta & Jvari Monastery", location: "Mtskheta",
+                description: "Day trip to Georgia's ancient capital and UNESCO World Heritage site. Visit the stunning Jvari Monastery perched on a hilltop with breathtaking views of the river confluence. Explore Svetitskhoveli Cathedral, one of Georgia's most sacred sites. Lunch at a local restaurant before returning to Tbilisi.",
+                highlights: ["Jvari Monastery", "Svetitskhoveli Cathedral", "UNESCO sites", "River confluence views"],
+                gradientClass: "gradient-3",
+                image: "https://images.unsplash.com/photo-1590078174925-04ca8e1a7e7b?w=800&h=400&fit=crop"
+            },
+            {
+                day: 4, date: "May 26", title: "Kazbegi Mountain Adventure", location: "Kazbegi (Stepantsminda)",
+                description: "Drive along the stunning Georgian Military Highway to Kazbegi. Visit the breathtaking Gergeti Trinity Church with Mount Kazbek as backdrop. Optional moderate hike to the church if weather permits. Stop at Ananuri Fortress complex on the way. Overnight in Kazbegi for mountain vibes.",
+                highlights: ["Gergeti Trinity Church", "Mount Kazbek views", "Ananuri Fortress", "Mountain overnight"],
+                gradientClass: "gradient-4",
+                image: "https://images.unsplash.com/photo-1589986448775-81bd7f4c7d56?w=800&h=400&fit=crop"
+            },
+            {
+                day: 5, date: "May 27", title: "Kazbegi Hiking Day", location: "Kazbegi",
+                description: "Full day for mountain exploration. Choose from several hikes: Gveleti Waterfall (easy), Truso Valley (moderate), or Chaukhi Pass (challenging). Pack a picnic lunch. The scenery is spectacular with snow-capped peaks, alpine meadows, and pristine nature. Return to Tbilisi in the evening.",
+                highlights: ["Alpine hiking", "Gveleti or Truso Valley", "Mountain photography", "Return to Tbilisi"],
+                gradientClass: "gradient-5",
+                image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=400&fit=crop"
+            },
+            {
+                day: 6, date: "May 28", title: "Kakheti Wine Region", location: "Kakheti",
+                description: "Journey to Georgia's premier wine region. Visit traditional wineries in Sighnaghi, the 'City of Love' with its charming hilltop setting and defensive walls. Tour 2-3 wineries to taste wines made in traditional qvevri (clay vessels). Enjoy lunch paired with local wines. Overnight in Sighnaghi.",
+                highlights: ["Sighnaghi town", "Traditional qvevri wine", "Wine tastings", "Vineyard tours"],
+                gradientClass: "gradient-6",
+                image: "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=800&h=400&fit=crop"
+            },
+            {
+                day: 7, date: "May 29", title: "Bodbe Monastery & More Wine", location: "Kakheti",
+                description: "Visit Bodbe Monastery and its beautiful gardens. Continue wine exploration with visits to renowned wineries like Pheasant's Tears or Twins Wine Cellar. Learn about Georgian winemaking traditions dating back 8,000 years. Afternoon return to Tbilisi with wine souvenirs.",
+                highlights: ["Bodbe Monastery", "Historic wineries", "Wine education", "Return to Tbilisi"],
+                gradientClass: "gradient-7",
+                image: "https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=800&h=400&fit=crop"
+            },
+            {
+                day: 8, date: "May 30", title: "David Gareja & Semi-Desert", location: "David Gareja",
+                description: "Adventure to the remote David Gareja monastery complex on the Azerbaijan border. Hike through the semi-desert landscape to explore ancient cave monasteries with stunning frescoes. The unique landscape contrasts sharply with Georgia's lush mountains. Moderate hiking required. Return to Tbilisi.",
+                highlights: ["Cave monasteries", "Ancient frescoes", "Semi-desert landscape", "Border views"],
+                gradientClass: "gradient-8",
+                image: "https://images.unsplash.com/photo-1509023464722-18d996393ca8?w=800&h=400&fit=crop"
+            },
+            {
+                day: 9, date: "May 31", title: "Journey to Vardzia", location: "Vardzia",
+                description: "Drive south to Vardzia, one of Georgia's most impressive cave cities carved into a cliff face. En route, stop at Uplistsikhe, another ancient cave town. Explore the 12th-century rock-hewn monastery complex with its hundreds of rooms. Overnight near Vardzia to catch sunrise.",
+                highlights: ["Vardzia cave city", "Uplistsikhe stop", "Cliffside monasteries", "Historic exploration"],
+                gradientClass: "gradient-9",
+                image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&h=400&fit=crop"
+            },
+            {
+                day: 10, date: "June 1", title: "Rabati Castle & Borjomi", location: "Akhaltsikhe - Borjomi",
+                description: "Visit the impressive Rabati Castle in Akhaltsikhe, a beautifully restored medieval fortress. Continue to Borjomi, famous for its mineral water and national park. Walk through Borjomi Central Park, taste the spring water, and explore the charming spa town. Overnight in Borjomi.",
+                highlights: ["Rabati Castle", "Borjomi mineral springs", "National park walk", "Spa town atmosphere"],
+                gradientClass: "gradient-10",
+                image: "https://images.unsplash.com/photo-1582719366596-c1697ceaf006?w=800&h=400&fit=crop"
+            },
+            {
+                day: 11, date: "June 2", title: "Borjomi-Kharagauli National Park", location: "Borjomi",
+                description: "Hiking day in one of Europe's largest national parks. Choose from numerous well-marked trails through pristine forests and alpine meadows. Options range from easy 2-hour walks to full-day hikes. Pack lunch and enjoy nature. Evening relaxation in Borjomi or return to Tbilisi.",
+                highlights: ["National park hiking", "Forest trails", "Alpine scenery", "Wildlife watching"],
+                gradientClass: "gradient-11",
+                image: "https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&h=400&fit=crop"
+            },
+            {
+                day: 12, date: "June 3", title: "Kutaisi & Gelati Monastery", location: "Kutaisi",
+                description: "Travel to Georgia's second city, Kutaisi. Visit the magnificent Gelati Monastery, a UNESCO World Heritage site and medieval academy. Explore Bagrati Cathedral and the charming old town. Visit the local market for authentic Georgian atmosphere. Overnight in Kutaisi.",
+                highlights: ["Gelati Monastery UNESCO site", "Bagrati Cathedral", "Kutaisi market", "Medieval history"],
+                gradientClass: "gradient-12",
+                image: "https://images.unsplash.com/photo-1601463847195-e45907d7a08d?w=800&h=400&fit=crop"
+            },
+            {
+                day: 13, date: "June 4", title: "Prometheus Cave & Martvili Canyon", location: "Kutaisi region",
+                description: "Explore natural wonders near Kutaisi. Descend into Prometheus Cave with its spectacular stalactites and underground lakes. Then boat through the stunning Martvili Canyon with its turquoise waters and lush vegetation. Optional short hike to canyon viewpoints. Return to Kutaisi.",
+                highlights: ["Prometheus Cave", "Martvili Canyon boat ride", "Turquoise waters", "Natural formations"],
+                gradientClass: "gradient-13",
+                image: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=800&h=400&fit=crop"
+            },
+            {
+                day: 14, date: "June 5", title: "Return to Tbilisi via Gori", location: "Gori - Tbilisi",
+                description: "Drive back to Tbilisi with a stop in Gori, Stalin's birthplace. Visit the Stalin Museum for historical context (optional - can be controversial). Continue to Tbilisi for your final evenings. Check into your hotel and enjoy a free evening exploring neighborhoods you may have missed.",
+                highlights: ["Stalin Museum (optional)", "Scenic drive", "Return to Tbilisi", "Free evening"],
+                gradientClass: "gradient-14",
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=400&fit=crop"
+            },
+            {
+                day: 15, date: "June 6", title: "Tbilisi Free Day & Farewell", location: "Tbilisi",
+                description: "Your last full day to enjoy Tbilisi. Revisit favorite spots, shop for last-minute souvenirs (churchkhela, spices, wine), visit any museums you missed, or take a cooking class to learn Georgian dishes. Farewell dinner at a top restaurant - try a traditional supra (feast) with toastmaster.",
+                highlights: ["Shopping & souvenirs", "Optional cooking class", "Museum visits", "Farewell supra dinner"],
+                gradientClass: "gradient-15",
+                image: "https://images.unsplash.com/photo-1555881603-1f93e2f4c1e1?w=800&h=400&fit=crop"
+            },
+            {
+                day: 16, date: "June 7", title: "Departure", location: "Tbilisi",
+                description: "Depending on your flight time, enjoy a final morning in Tbilisi. Perhaps grab breakfast at a local cafe, take one last walk through the Old Town, or relax at your hotel. Transfer to Tbilisi International Airport for your departure. Nakhvamdis, Georgia!",
+                highlights: ["Final breakfast", "Last-minute exploring", "Airport transfer", "Safe travels home"],
+                gradientClass: "gradient-16",
+                image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&h=400&fit=crop"
+            }
+        ];
+
+        function renderDays() {
+            const grid = document.getElementById('daysGrid');
+            tripData.forEach(day => {
+                const card = document.createElement('div');
+                card.className = 'day-card';
+                card.onclick = () => openModal(day);
+                card.innerHTML = `
+                    <img src="${day.image}" 
+                         alt="${day.title}" 
+                         class="day-image"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="day-image ${day.gradientClass}" style="display: none;">
+                        <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 0.5rem;">
+                            <div style="font-size: 3rem; font-weight: bold; margin-bottom: 0.5rem;">${day.day}</div>
+                            <div style="font-size: 1.25rem;">${day.date}</div>
+                        </div>
+                    </div>
+                    <div class="day-content">
+                        <h3 class="day-title">${day.title}</h3>
+                        <p class="day-location">📍 ${day.location}</p>
+                        <p class="day-description">${day.description}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(day) {
+            const modal = document.getElementById('modal');
+            const header = document.getElementById('modalHeader');
+            const headerContent = document.getElementById('modalHeaderContent');
+            const body = document.getElementById('modalBody');
+            
+            // Try to use image with gradient overlay, fallback to pure gradient
+            const img = new Image();
+            img.onload = function() {
+                header.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url(${day.image})`;
+                header.style.backgroundSize = 'cover';
+                header.style.backgroundPosition = 'center';
+            };
+            img.onerror = function() {
+                header.className = 'modal-header ' + day.gradientClass;
+                header.style.backgroundImage = '';
+            };
+            img.src = day.image;
+            
+            headerContent.innerHTML = `
+                <div style="font-size: 3.5rem; font-weight: bold; margin-bottom: 0.75rem;">Day ${day.day}</div>
+                <div style="font-size: 1.5rem;">${day.date}</div>
+            `;
+            
+            const highlightsList = day.highlights.map(h => 
+                `<li><span class="highlight-check">✓</span><span>${h}</span></li>`
+            ).join('');
+            
+            body.innerHTML = `
+                <h2 class="modal-title">${day.title}</h2>
+                <p class="modal-location">📍 ${day.location}</p>
+                <div class="modal-section">
+                    <h3>Description</h3>
+                    <p>${day.description}</p>
+                </div>
+                <div class="modal-section">
+                    <h3>Highlights</h3>
+                    <ul class="highlights-list">${highlightsList}</ul>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        document.getElementById('modal').onclick = function(e) {
+            if (e.target === this) closeModal();
+        };
+
+        renderDays();
+    </script>
+</body>
+</html>
